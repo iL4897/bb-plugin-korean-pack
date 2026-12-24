@@ -61,8 +61,8 @@ export function phrase(text: string): string | null {
   if (meta) return meta[1] + phrase(meta[2]);
   const shortcut = /^(.+) (\((?:Ctrl|Alt|Shift|Cmd|⌘|⌥|⇧|⌃).*\))$/.exec(key);
   if (shortcut) return withTail(phrase(shortcut[1]), ` ${shortcut[2]}`);
-  const changed = /^Uncommitted · (\d+) files?(,?)$/.exec(key);
-  if (changed) return `커밋되지 않음 · 파일 ${changed[1]}개${changed[2]}`;
+  const changed = /^(Uncommitted|Untracked|Committed) · (\d+) files?(,?)$/.exec(key);
+  if (changed) return `${exact.get(changed[1])} · 파일 ${changed[2]}개${changed[3]}`;
   const timed = /^(.+) \((\d[\dhms ]*)\)$/.exec(key);
   if (timed && duration(timed[2])) return withTail(phrase(timed[1]), ` (${duration(timed[2])})`);
   const labelled = /^(Environment|Project|Mode|Machine|Branch): (.+)$/.exec(key);
@@ -71,7 +71,7 @@ export function phrase(text: string): string | null {
   if (permission) return `권한 모드: ${phrase(permission[1]) ?? permission[1]} - ${phrase(permission[2]) ?? permission[2]}`;
   const model = /^(.+: .+ · )(.+) reasoning$/.exec(key);
   if (model) return `${model[1]}추론 수준 ${phrase(model[2]) ?? model[2]}`;
-  return fill(base, key, (value) => duration(value) ?? exact.get(value));
+  return fill(base, key, (value) => duration(value) ?? exact.get(value) ?? (/^[\d,]+ files?, /.test(value) ? phrase(value) : null));
 }
 
 function setting(key: string): string | null {
